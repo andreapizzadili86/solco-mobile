@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f5f1ea" />
+  <title>Solco Mobile — Social Vinili</title>
+  <style>
+    :root {
+      --bg: #f5f1ea;
+      --card: #fdfbf7;
+      --subtle: #eae3d5;
+      --ink: #181615;
+      --muted: #625b54;
+      --border: #e2d9c6;
+      --accent: #c84b31;
+      --accent-soft: #faeae6;
+      --green: #2d6a4f;
+      --green-soft: #e3f2eb;
+      --blue: #1d6fa5;
+      --purple: #6d3b96;
+      --amber: #b45309;
+      --shadow: 0 2px 10px rgba(24,22,21,0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.4; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+    @media (min-width: 500px) {
+      .app-shell { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(245, 241, 234, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-align: left; }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .acc-wrap { position: relative; }
+    .acc-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 10px 4px 4px; font-size: 12px; font-weight: 600;
+    }
+    .av {
+      width: 26px; height: 26px; border-radius: 50%;
+      color: #fff; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .av-lg { width: 42px; height: 42px; font-size: 15px; }
+    .acc-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); width: 220px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.16); padding: 8px; z-index: 60;
+    }
+    .acc-menu-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 4px 6px 6px; }
+    .acc-item {
+      width: 100%; display: flex; align-items: center; gap: 8px;
+      padding: 7px 8px; border-radius: 10px; font-size: 12px; text-align: left;
+    }
+    .acc-item.on { background: var(--accent-soft); font-weight: 700; }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      padding: 14px 14px calc(env(safe-area-inset-bottom, 0px) + 82px);
+    }
+    .stack > * + * { margin-top: 14px; }
+    .stack-sm > * + * { margin-top: 10px; }
+
+    /* SEARCH & CHIPS */
+    .search-box {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 5px 6px 5px 12px;
+      box-shadow: var(--shadow);
+    }
+    .search-box:focus-within { border-color: var(--accent); }
+    .search-box input { flex: 1; border: none; background: transparent; font-size: 14px; outline: none; min-width: 0; padding: 6px 0; }
+    .btn-pri {
+      background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+      padding: 8px 14px; border-radius: 12px; flex-shrink: 0;
+    }
+    .hscroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .hscroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--ink);
+    }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sec-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .input-sm, .select-sm {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px; font-size: 12px; outline: none;
+    }
+    .input-sm { flex: 1; min-width: 0; }
+
+    /* PANEL & CARDS */
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+
+    .album-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: var(--shadow); cursor: pointer;
+    }
+    .cover-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: var(--subtle); }
+    .cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 6px; left: 6px;
+      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .b-owned { background: var(--green); }
+    .b-incoming { background: var(--blue); }
+    .b-gift { background: var(--purple); }
+    .b-wishlist { background: var(--accent); }
+    .b-gem { background: var(--amber); }
+
+    .card-body { padding: 9px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .card-title {
+      font-size: 12.5px; font-weight: 700; line-height: 1.25; margin: 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-sub { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--muted); }
+    .card-note {
+      font-size: 10.5px; color: var(--muted); background: var(--bg);
+      padding: 5px 7px; border-radius: 8px; margin: 2px 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-acts { display: flex; gap: 5px; margin-top: auto; padding-top: 6px; }
+    .btn-card {
+      flex: 1; padding: 6px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      background: var(--accent); color: #fff; text-align: center;
+    }
+    .btn-card.owned { background: var(--green-soft); color: var(--green); }
+    .btn-ico {
+      padding: 6px 9px; border-radius: 10px; font-size: 11px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .btn-ico.on { border-color: var(--purple); background: #f3eafb; }
+
+    /* FOLDER CARD */
+    .folder-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; overflow: hidden; display: flex; flex-direction: column;
+      text-align: left; box-shadow: var(--shadow);
+    }
+    .folder-top {
+      padding: 6px 10px; background: var(--subtle); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700;
+    }
+    .folder-body { padding: 9px; display: flex; flex-direction: column; gap: 7px; }
+    .collage {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+      display: grid; gap: 2px; background: var(--subtle);
+    }
+    .collage.c1 { grid-template-columns: 1fr; }
+    .collage.c2 { grid-template-columns: 1fr 1fr; }
+    .collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* MODE TOGGLE */
+    .seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); flex-shrink: 0; }
+    .seg button { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .seg button.on { background: var(--accent); color: #fff; }
+
+    /* STATS */
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 10px; }
+    .stat-v { font-size: 15px; font-weight: 800; }
+    .stat-l { font-size: 10px; color: var(--muted); }
+
+    /* FRIENDS */
+    .mini-strip { display: flex; gap: 6px; margin-top: 8px; }
+    .mini-strip img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .pill-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--accent); color: #fff; flex-shrink: 0;
+    }
+    .pill-btn.green { background: var(--green); }
+    .pill-btn.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+    .feed-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px; cursor: pointer;
+    }
+    .feed-row img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; z-index: 40;
+      background: rgba(253, 251, 247, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .btab {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 5px 4px; border-radius: 12px; font-size: 11px; font-weight: 700; color: var(--muted);
+    }
+    .btab .ico { font-size: 17px; line-height: 1.1; margin-bottom: 2px; }
+    .btab.on { color: var(--accent); background: var(--accent-soft); }
+    .req-dot {
+      position: absolute; top: 2px; right: 16px;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      background: #dc2626; color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* BOTTOM SHEET */
+    .sheet-bg {
+      position: fixed; inset: 0; z-index: 100; background: rgba(24,22,21,0.58);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      background: var(--card); border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0; padding: 14px 16px 32px;
+      box-shadow: 0 -10px 35px rgba(0,0,0,0.22);
+      animation: up 0.22s ease;
+    }
+    @keyframes up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto; }
+    .close-btn {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--bg);
+      border: 1px solid var(--border); font-size: 13px; font-weight: 700;
+    }
+    .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .st-btn {
+      padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--ink);
+    }
+    .st-btn.on-owned { background: var(--green); border-color: var(--green); color: #fff; }
+    .st-btn.on-incoming { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .st-btn.on-gift { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .st-btn.on-wishlist { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .store-a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; background: var(--bg);
+      border: 1px solid var(--border); text-decoration: none; color: var(--ink);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .store-a span:last-child { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .track-ol { list-style: none; padding: 0; margin: 6px 0 0; }
+    .track-ol li { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .track-ol li:last-child { border-bottom: none; }
+
+    .empty { padding: 24px 16px; text-align: center; border: 1px dashed var(--border); border-radius: 16px; font-size: 12px; color: var(--muted); }
+    .hint { padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); z-index: 120;
+      background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <button id="m-brand" class="brand">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="#181615"/>
+          <circle cx="16" cy="16" r="10.5" stroke="#45403b" stroke-width="0.9"/>
+          <circle cx="16" cy="16" r="5" fill="#c84b31"/>
+          <circle cx="16" cy="16" r="1.5" fill="#f5f1ea"/>
+        </svg>
+        <div>
+          <div class="brand-title">Solco</div>
+          <div id="m-sub" class="brand-sub">Esplora discografie</div>
+        </div>
+      </button>
+
+      <div class="acc-wrap">
+        <button id="m-acc-btn" class="acc-btn">
+          <span id="m-cur-av" class="av" style="background:#c84b31">A</span>
+          <span id="m-cur-name" class="trunc" style="max-width:78px">Andrea</span>
+        </button>
+        <div id="m-acc-menu" class="acc-menu hidden">
+          <div class="acc-menu-lbl">Simula accesso (test)</div>
+          <div id="m-acc-list"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: ESPLORA -->
+      <section id="tab-explore" class="stack">
+        <form id="m-search-form" class="search-box">
+          <input id="m-search-input" type="search" placeholder="Cerca band (Beatles, Pink Floyd, Queen...)" />
+          <button type="submit" class="btn-pri">Cerca</button>
+        </form>
+
+        <div id="m-chips" class="hscroll"></div>
+
+        <div id="m-artists-wrap" class="hidden stack-sm">
+          <div class="row">
+            <span class="sec-title" style="font-size:13px">Artisti trovati</span>
+            <span id="m-artists-meta" class="mono muted" style="font-size:11px"></span>
+          </div>
+          <div id="m-artists-strip" class="hscroll"></div>
+        </div>
+
+        <div id="m-disco-wrap" class="hidden stack-sm">
+          <div id="m-artist-banner" class="panel"></div>
+          <div class="hscroll">
+            <button data-df="all" class="chip df-btn on">Tutti</button>
+            <button data-df="album" class="chip df-btn">Album</button>
+            <button data-df="live" class="chip df-btn">Live / Raccolte</button>
+            <button data-df="single" class="chip df-btn">EP / Singoli</button>
+          </div>
+          <div class="row">
+            <input id="m-disco-search" class="input-sm" type="search" placeholder="Filtra titolo..." />
+            <select id="m-disco-sort" class="select-sm">
+              <option value="year-asc">Dal primo</option>
+              <option value="year-desc">Più recenti</option>
+              <option value="title-asc">A–Z</option>
+            </select>
+          </div>
+          <div id="m-disco-grid" class="grid-2"></div>
+        </div>
+
+        <div id="m-home-recent" class="stack-sm">
+          <div class="row">
+            <h2 class="sec-title">Novità dagli amici</h2>
+            <button id="m-home-friends" style="font-size:12px;font-weight:700;color:var(--accent)">Vedi tutti →</button>
+          </div>
+          <div id="m-home-grid" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PER TE -->
+      <section id="tab-discover" class="hidden stack">
+        <div id="m-taste-card" class="panel stack-sm"></div>
+        <div class="row">
+          <div class="hscroll">
+            <button data-rt="all" class="chip rt-btn on">Tutti</button>
+            <button data-rt="mainstream" class="chip rt-btn">🎯 Affini</button>
+            <button data-rt="gems" class="chip rt-btn">💎 Rarità</button>
+          </div>
+          <div id="m-disc-tgl" class="seg">
+            <button data-mode="grid" class="on">⊞</button>
+            <button data-mode="folders">📁</button>
+          </div>
+        </div>
+        <div id="m-rec-main-wrap" class="stack-sm">
+          <h2 class="sec-title">🎯 Affini al tuo stile</h2>
+          <div id="m-rec-main-box"></div>
+        </div>
+        <div id="m-rec-gems-wrap" class="stack-sm">
+          <h2 class="sec-title">💎 Perle nascoste &amp; Rarità</h2>
+          <div id="m-rec-gems-box"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SCAFFALE -->
+      <section id="tab-collection" class="hidden stack-sm">
+        <div id="m-profile-card" class="panel"></div>
+        <div class="hscroll">
+          <button data-ct="owned" class="chip ct-btn on">✓ Collezione (<span id="mc-owned">0</span>)</button>
+          <button data-ct="incoming" class="chip ct-btn">📦 In viaggio (<span id="mc-inc">0</span>)</button>
+          <button data-ct="gift" class="chip ct-btn">🎁 Regali (<span id="mc-gift">0</span>)</button>
+          <button data-ct="wishlist" class="chip ct-btn">♥ Wishlist (<span id="mc-wish">0</span>)</button>
+        </div>
+        <div class="row">
+          <input id="m-col-search" class="input-sm" type="search" placeholder="Cerca nello scaffale..." />
+          <div id="m-col-tgl" class="seg">
+            <button data-mode="grid" class="on">⊞ Album</button>
+            <button data-mode="folders">📁 Band</button>
+          </div>
+        </div>
+        <div id="m-col-hint" class="hint hidden"></div>
+        <div id="m-col-box"></div>
+      </section>
+
+      <!-- TAB 4: AMICI -->
+      <section id="tab-friends" class="hidden stack">
+        <div id="m-friends-ov" class="stack">
+          <div class="panel stack-sm">
+            <div style="font-size:13px;font-weight:800">Trova amici su Solco</div>
+            <input id="m-flookup" class="input-sm" style="width:100%" type="search" placeholder="Cerca nome o @username (es. @chiaradisco)..." />
+            <div id="m-flookup-list" class="stack-sm"></div>
+            <div class="row" style="padding-top:8px;border-top:1px solid var(--border)">
+              <span class="trunc muted mono" style="font-size:11px" id="m-inv-link"></span>
+              <button id="m-copy-inv" class="pill-btn">Copia link</button>
+            </div>
+          </div>
+
+          <div id="m-reqs-wrap" class="panel stack-sm hidden" style="border-color:var(--accent)">
+            <div style="font-size:13px;font-weight:800">Richieste di amicizia</div>
+            <div id="m-reqs-list" class="stack-sm"></div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row">
+              <h2 class="sec-title">I tuoi amici</h2>
+              <span id="m-friends-meta" class="mono muted" style="font-size:11px"></span>
+            </div>
+            <div id="m-friends-list" class="stack-sm"></div>
+          </div>
+
+          <div class="stack-sm">
+            <h2 class="sec-title">Attività recente</h2>
+            <div id="m-feed-list" class="stack-sm"></div>
+          </div>
+        </div>
+
+        <div id="m-friend-det" class="hidden stack-sm">
+          <button id="m-back-friends" style="font-size:12px;font-weight:700;color:var(--accent)">← Torna agli amici</button>
+          <div id="m-fprofile-card" class="panel"></div>
+          <div class="row">
+            <div class="hscroll">
+              <button data-ff="all" class="chip ff-btn on">✓ Collezione</button>
+              <button data-ff="gift" class="chip ff-btn">🎁 Regali</button>
+              <button data-ff="incoming" class="chip ff-btn">📦 In viaggio</button>
+              <button data-ff="common" class="chip ff-btn">In comune</button>
+              <button data-ff="missing" class="chip ff-btn">Ti mancano</button>
+            </div>
+            <div id="m-friend-tgl" class="seg">
+              <button data-mode="grid" class="on">⊞</button>
+              <button data-mode="folders">📁</button>
+            </div>
+          </div>
+          <div id="m-fhint" class="hint hidden"></div>
+          <div id="m-fcol-box"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="bottom-nav">
+      <button data-bt="explore" class="btab on"><span class="ico">🔍</span><span>Esplora</span></button>
+      <button data-bt="discover" class="btab"><span class="ico">✨</span><span>Per Te</span></button>
+      <button data-bt="collection" class="btab"><span class="ico">💿</span><span>Scaffale</span></button>
+      <button data-bt="friends" class="btab"><span class="ico">👥</span><span>Amici</span><span id="m-req-dot" class="req-dot hidden">0</span></button>
+    </nav>
+  </div>
+
+  <!-- BOTTOM SHEET -->
+  <div id="m-sheet" class="sheet-bg hidden">
+    <div class="sheet stack">
+      <div class="row">
+        <div style="width:30px"></div>
+        <div class="sheet-handle"></div>
+        <button id="m-sheet-close" class="close-btn">✕</button>
+      </div>
+      <div id="m-sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="m-toast" class="toast hidden"></div>
+
+  <script>
+    const COVER_MAP = {
+      'pf-1': 'https://cdn-images.dzcdn.net/images/cover/2ce3a33d1659ce59bccc5083a7fdf7c6/500x500-000000-80-0-0.jpg',
+      'pf-2': 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/a8/b7/18a8b7ed-365d-ef37-d724-88ce764c3ee7/886445635911.jpg/600x600bb.jpg',
+      'pf-3': 'https://cdn-images.dzcdn.net/images/cover/e635a8510c1a74bc089b3566ebbb9cb8/500x500-000000-80-0-0.jpg',
+      'pf-4': 'https://cdn-images.dzcdn.net/images/cover/cb029c785b8d0cd624ddee9d4127ceff/500x500-000000-80-0-0.jpg',
+      'pf-5': 'https://cdn-images.dzcdn.net/images/cover/6420c58c3ba983bcd084778fca8d13f7/500x500-000000-80-0-0.jpg',
+      'pf-6': 'https://cdn-images.dzcdn.net/images/cover/2bea643b92a8fc6b19a23756f718cbd4/500x500-000000-80-0-0.jpg',
+      'pf-7': 'https://cdn-images.dzcdn.net/images/cover/360dd6e6c37f0afe43d9d8621aff99f6/500x500-000000-80-0-0.jpg',
+      'pf-8': 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e7/0c/b3/e70cb3c8-93a6-d650-ac6d-e35a2579dc61/886448395867.jpg/600x600bb.jpg',
+      'rh-1': 'https://cdn-images.dzcdn.net/images/cover/0d2ccaf5f7b35af57f3d9c8f4504a6e6/500x500-000000-80-0-0.jpg',
+      'rh-2': 'https://cdn-images.dzcdn.net/images/cover/05a186e0a859a36f9cd51cdae2158fe1/500x500-000000-80-0-0.jpg',
+      'rh-3': 'https://cdn-images.dzcdn.net/images/cover/84ed07b8a200ffbf6676eba8cbb1647c/500x500-000000-80-0-0.jpg',
+      'rh-4': 'https://cdn-images.dzcdn.net/images/cover/a175af9b7d329bc678cb4d26fc13d6de/500x500-000000-80-0-0.jpg',
+      'rh-5': 'https://cdn-images.dzcdn.net/images/cover/e9232e4391ed1206cc0bd6ab17822177/500x500-000000-80-0-0.jpg',
+      'dp-1': 'https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/dc/68/45/dc684589-af57-6895-1177-4f2acbb93e47/190296240911.jpg/600x600bb.jpg',
+      'dp-2': 'https://cdn-images.dzcdn.net/images/cover/5718f7c81c27e0b2417e2a4c45224f8a/500x500-000000-80-0-0.jpg',
+      'dp-3': 'https://cdn-images.dzcdn.net/images/cover/ad3dda2e1b770ad143d5dbfeb667fa39/500x500-000000-80-0-0.jpg',
+      'dp-4': 'https://cdn-images.dzcdn.net/images/cover/311bba0fc112d15f72c8b5a65f0456c1/500x500-000000-80-0-0.jpg',
+      'fb-1': 'https://cdn-images.dzcdn.net/images/cover/3f9524740b4ea9e1eb61c427d6bda5e6/500x500-000000-80-0-0.jpg',
+      'fb-2': 'https://cdn-images.dzcdn.net/images/cover/70333ae1286ec6bf6df41d3ddb1f06a2/500x500-000000-80-0-0.jpg',
+      'fb-3': 'https://cdn-images.dzcdn.net/images/cover/f61b7bb95d2fc1b7aec6ba310cb1455d/500x500-000000-80-0-0.jpg',
+      'fb-4': 'https://cdn-images.dzcdn.net/images/cover/8975c1e9a6b7aaa66e214adefe7af4f0/500x500-000000-80-0-0.jpg',
+      'fb-5': 'https://cdn-images.dzcdn.net/images/cover/4d7a4804e6f359d49868bee85eab5c08/500x500-000000-80-0-0.jpg',
+      'lb-1': 'https://cdn-images.dzcdn.net/images/cover/14803176373b72d1e55552d6ecf88d9b/500x500-000000-80-0-0.jpg',
+      'lb-2': 'https://cdn-images.dzcdn.net/images/cover/ed166be3f6ebdabb340fb524004f6fe8/500x500-000000-80-0-0.jpg',
+      'lb-3': 'https://cdn-images.dzcdn.net/images/cover/0353a3ecd40bec26da8050334f62b560/500x500-000000-80-0-0.jpg',
+      'lb-4': 'https://cdn-images.dzcdn.net/images/cover/0486d5af90d5bb7fb6d04ba6efd9fe52/500x500-000000-80-0-0.jpg',
+      'md-1': 'https://cdn-images.dzcdn.net/images/cover/fb9fbd93db667e24d4f5dee781e83f7d/500x500-000000-80-0-0.jpg',
+      'md-2': 'https://cdn-images.dzcdn.net/images/cover/1a1f421286cb1bbd8821d7463bbda464/500x500-000000-80-0-0.jpg',
+      'md-3': 'https://cdn-images.dzcdn.net/images/cover/5f5da95b4937802ccb3d6529c84f0fe4/500x500-000000-80-0-0.jpg',
+      'md-4': 'https://cdn-images.dzcdn.net/images/cover/bbc96da10e597caa2cb32e98f9af037a/500x500-000000-80-0-0.jpg',
+      'tb-1': 'https://cdn-images.dzcdn.net/images/cover/da80520440d5d29876b9df3e375793b5/500x500-000000-80-0-0.jpg',
+      'tb-2': 'https://cdn-images.dzcdn.net/images/cover/6e1e24a3e4311371abd2c888b1f0e13e/500x500-000000-80-0-0.jpg',
+      'tb-3': 'https://cdn-images.dzcdn.net/images/cover/4fcb73352b17d47429a273c5112632b0/500x500-000000-80-0-0.jpg',
+      'tb-4': 'https://cdn-images.dzcdn.net/images/cover/aa94ab293730bb7845d2aa8c672b2c29/500x500-000000-80-0-0.jpg',
+      'fm-1': 'https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/500x500-000000-80-0-0.jpg',
+      'fm-2': 'https://cdn-images.dzcdn.net/images/cover/9732751ce91d786dcf30069853697078/500x500-000000-80-0-0.jpg',
+      'fm-3': 'https://cdn-images.dzcdn.net/images/cover/195730d781bb0bb9b723bdfe30ed1977/500x500-000000-80-0-0.jpg',
+      'ti-1': 'https://cdn-images.dzcdn.net/images/cover/5bf6a2d836429e215be5f0213882ad1f/500x500-000000-80-0-0.jpg',
+      'ti-2': 'https://cdn-images.dzcdn.net/images/cover/9fe30ce99ef17cb1250bef071f15ccee/500x500-000000-80-0-0.jpg',
+      'ti-3': 'https://cdn-images.dzcdn.net/images/cover/de5b9b704cd4ec36f8bf49beb3e17ba2/500x500-000000-80-0-0.jpg',
+      'gem-1': 'https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/36/c0/15/36c015db-fa1b-c65c-67dc-302040ee3874/00042288292920.rgb.jpg/600x600bb.jpg',
+      'gem-2': 'https://cdn-images.dzcdn.net/images/cover/cf3f99639f90864943f41fc5bf760a55/500x500-000000-80-0-0.jpg',
+      'gem-3': 'https://cdn-images.dzcdn.net/images/cover/fb27d6fd2e92a40d6eeb76af59cea933/500x500-000000-80-0-0.jpg',
+      'gem-4': 'https://cdn-images.dzcdn.net/images/cover/12b19628803e555fc90e247ec846da77/500x500-000000-80-0-0.jpg',
+      'gem-5': 'https://cdn-images.dzcdn.net/images/cover/e65a06f6da8710b32055040917817dd9/500x500-000000-80-0-0.jpg',
+      'gem-6': 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c1/71/93/c1719342-df7d-e9c5-c87c-53dae5afb289/00042282855329.rgb.jpg/600x600bb.jpg',
+      'gem-7': 'https://cdn-images.dzcdn.net/images/cover/1ccd5dc034bd7ad4f59ab540378ae1f5/500x500-000000-80-0-0.jpg',
+      'gem-8': 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/62/e4/01/62e40187-e672-17e5-f31f-9aee262703a3/mzi.bifzeufu.jpg/600x600bb.jpg',
+      'gem-9': 'https://cdn-images.dzcdn.net/images/cover/1a2a6ef83a83ed3480767512b628e172/500x500-000000-80-0-0.jpg',
+      'gem-10': 'https://cdn-images.dzcdn.net/images/cover/e2253c9e20ac40701656f5afe0d9f350/500x500-000000-80-0-0.jpg',
+      'gem-11': 'https://cdn-images.dzcdn.net/images/cover/24f9aff9f212dcfb37373606b6c9d643/500x500-000000-80-0-0.jpg',
+      'gem-12': 'https://cdn-images.dzcdn.net/images/cover/6c43fe68dcef0e6c5622149d08d5eb4f/500x500-000000-80-0-0.jpg',
+      'gem-13': 'https://cdn-images.dzcdn.net/images/cover/6829c0844fd6a12923e991503be7db41/500x500-000000-80-0-0.jpg',
+      'gem-14': 'https://cdn-images.dzcdn.net/images/cover/ee22cb01343143b8d78c63e2aa53c2b3/500x500-000000-80-0-0.jpg',
+      'gem-15': 'https://cdn-images.dzcdn.net/images/cover/17b0fbba415a4da845de4543052cfc66/500x500-000000-80-0-0.jpg',
+      'gem-16': 'https://cdn-images.dzcdn.net/images/cover/68b386494da3c055a0f17333ae20a81e/500x500-000000-80-0-0.jpg'
+    };
+
+    const CATALOG = [
+      { id: 'pink-floyd', itunesId: 487143, name: 'Pink Floyd', genre: 'Progressive & Psichedelia', color: '#1f2937', albums: [
+        { id: 'pf-1', title: 'The Piper at the Gates of Dawn', year: '1967', type: 'album', label: 'EMI', tracks: ['Astronomy Domine','Lucifer Sam','Matilda Mother','Interstellar Overdrive','Bike'] },
+        { id: 'pf-2', title: 'Meddle', year: '1971', type: 'album', label: 'Harvest', tracks: ['One of These Days','A Pillow of Winds','Fearless','Echoes'] },
+        { id: 'pf-3', title: 'The Dark Side of the Moon', year: '1973', type: 'album', label: 'Harvest', tracks: ['Speak to Me','Breathe','Time','The Great Gig in the Sky','Money','Us and Them','Eclipse'] },
+        { id: 'pf-4', title: 'Wish You Were Here', year: '1975', type: 'album', label: 'Harvest', tracks: ['Shine On You Crazy Diamond (1–5)','Welcome to the Machine','Have a Cigar','Wish You Were Here','Shine On (6–9)'] },
+        { id: 'pf-5', title: 'Animals', year: '1977', type: 'album', label: 'Harvest', tracks: ['Pigs on the Wing 1','Dogs','Pigs','Sheep','Pigs on the Wing 2'] },
+        { id: 'pf-6', title: 'The Wall', year: '1979', type: 'album', label: 'Harvest', tracks: ['In the Flesh?','Another Brick in the Wall Pt. 2','Mother','Hey You','Comfortably Numb'] },
+        { id: 'pf-7', title: 'The Division Bell', year: '1994', type: 'album', label: 'EMI', tracks: ['Cluster One','Marooned','Coming Back to Life','High Hopes'] },
+        { id: 'pf-8', title: 'Pulse (Live)', year: '1995', type: 'live', label: 'EMI', tracks: ['Shine On','Time','Money','Comfortably Numb'] }
+      ]},
+      { id: 'the-beatles', itunesId: 136975, name: 'The Beatles', genre: 'Classic Rock & Pop', color: '#3f6212', albums: [
+        { id: 'tb-1', title: 'Rubber Soul', year: '1965', type: 'album', label: 'Parlophone', tracks: ['Drive My Car','Norwegian Wood','Nowhere Man','Michelle','In My Life'] },
+        { id: 'tb-2', title: 'Revolver', year: '1966', type: 'album', label: 'Parlophone', tracks: ['Taxman','Eleanor Rigby','Yellow Submarine','Tomorrow Never Knows'] },
+        { id: 'tb-3', title: 'Sgt. Pepper’s Lonely Hearts Club Band', year: '1967', type: 'album', label: 'Parlophone', tracks: ['Sgt. Pepper’s','Lucy in the Sky with Diamonds','A Day in the Life'] },
+        { id: 'tb-4', title: 'Abbey Road', year: '1969', type: 'album', label: 'Apple', tracks: ['Come Together','Something','Here Comes the Sun','Golden Slumbers'] }
+      ]},
+      { id: 'franco-battiato', itunesId: 14553571, name: 'Franco Battiato', genre: 'Cantautorato Italiano', color: '#9a3412', albums: [
+        { id: 'fb-1', title: 'Fetus', year: '1972', type: 'album', label: 'Bla Bla', tracks: ['Energia','Fetus','Una cellula','Mutazione'] },
+        { id: 'fb-2', title: 'L’era del cinghiale bianco', year: '1979', type: 'album', label: 'EMI IT', tracks: ['L’era del cinghiale bianco','Il re del mondo','Stranizza d’amuri'] },
+        { id: 'fb-3', title: 'La voce del padrone', year: '1981', type: 'album', label: 'EMI IT', tracks: ['Summer on a Solitary Beach','Bandiera bianca','Cuccurucucù','Centro di gravità permanente'] },
+        { id: 'fb-4', title: 'Mondi lontanissimi', year: '1985', type: 'album', label: 'EMI IT', tracks: ['Via Lattea','No Time No Space','I treni di Tozeur'] },
+        { id: 'fb-5', title: 'Fisiognomica', year: '1988', type: 'album', label: 'EMI IT', tracks: ['Fisiognomica','E ti vengo a cercare','Nomadi'] }
+      ]},
+      { id: 'radiohead', itunesId: 657515, name: 'Radiohead', genre: 'Alternative & Indie Rock', color: '#334155', albums: [
+        { id: 'rh-1', title: 'The Bends', year: '1995', type: 'album', label: 'Parlophone', tracks: ['The Bends','High and Dry','Fake Plastic Trees','Just','Street Spirit'] },
+        { id: 'rh-2', title: 'OK Computer', year: '1997', type: 'album', label: 'Parlophone', tracks: ['Airbag','Paranoid Android','Exit Music','Karma Police','No Surprises'] },
+        { id: 'rh-3', title: 'Kid A', year: '2000', type: 'album', label: 'Parlophone', tracks: ['Everything in Its Right Place','The National Anthem','Idioteque'] },
+        { id: 'rh-4', title: 'In Rainbows', year: '2007', type: 'album', label: 'XL', tracks: ['15 Step','Nude','Weird Fishes','Reckoner','Jigsaw Falling into Place'] },
+        { id: 'rh-5', title: 'A Moon Shaped Pool', year: '2016', type: 'album', label: 'XL', tracks: ['Burn the Witch','Daydreaming','True Love Waits'] }
+      ]},
+      { id: 'daft-punk', itunesId: 5468295, name: 'Daft Punk', genre: 'Elettronica & French Touch', color: '#b45309', albums: [
+        { id: 'dp-1', title: 'Homework', year: '1997', type: 'album', label: 'Virgin', tracks: ['Da Funk','Around the World','Alive'] },
+        { id: 'dp-2', title: 'Discovery', year: '2001', type: 'album', label: 'Virgin', tracks: ['One More Time','Digital Love','Harder, Better, Faster, Stronger','Veridis Quo'] },
+        { id: 'dp-3', title: 'Alive 2007', year: '2007', type: 'live', label: 'Virgin', tracks: ['Robot Rock','Around the World','One More Time'] },
+        { id: 'dp-4', title: 'Random Access Memories', year: '2013', type: 'album', label: 'Columbia', tracks: ['Giorgio by Moroder','Instant Crush','Touch','Get Lucky'] }
+      ]},
+      { id: 'lucio-battisti', itunesId: 3918678, name: 'Lucio Battisti', genre: 'Cantautorato Italiano', color: '#15803d', albums: [
+        { id: 'lb-1', title: 'Emozioni', year: '1970', type: 'album', label: 'Ricordi', tracks: ['Mi ritorni in mente','Acqua azzurra, acqua chiara','Emozioni'] },
+        { id: 'lb-2', title: 'Umanamente uomo: il sogno', year: '1972', type: 'album', label: 'Numero Uno', tracks: ['I giardini di marzo','E penso a te'] },
+        { id: 'lb-3', title: 'Il mio canto libero', year: '1972', type: 'album', label: 'Numero Uno', tracks: ['La luce dell’est','Il mio canto libero'] },
+        { id: 'lb-4', title: 'Anima latina', year: '1974', type: 'album', label: 'Numero Uno', tracks: ['Due mondi','Anima latina'] }
+      ]},
+      { id: 'miles-davis', itunesId: 44984, name: 'Miles Davis', genre: 'Jazz & Fusion', color: '#1d4ed8', albums: [
+        { id: 'md-1', title: 'Kind of Blue', year: '1959', type: 'album', label: 'Columbia', tracks: ['So What','Freddie Freeloader','Blue in Green','All Blues'] },
+        { id: 'md-2', title: 'Sketches of Spain', year: '1960', type: 'album', label: 'Columbia', tracks: ['Concierto de Aranjuez','Saeta'] },
+        { id: 'md-3', title: 'In a Silent Way', year: '1969', type: 'album', label: 'Columbia', tracks: ['Shhh / Peaceful','In a Silent Way'] },
+        { id: 'md-4', title: 'Bitches Brew', year: '1970', type: 'album', label: 'Columbia', tracks: ['Pharaoh’s Dance','Bitches Brew','Spanish Key'] }
+      ]},
+      { id: 'fleetwood-mac', itunesId: 158038, name: 'Fleetwood Mac', genre: 'Classic Rock & Pop', color: '#6b21a8', albums: [
+        { id: 'fm-1', title: 'Fleetwood Mac', year: '1975', type: 'album', label: 'Reprise', tracks: ['Rhiannon','Landslide'] },
+        { id: 'fm-2', title: 'Rumours', year: '1977', type: 'album', label: 'Warner', tracks: ['Dreams','Go Your Own Way','The Chain'] },
+        { id: 'fm-3', title: 'Tusk', year: '1979', type: 'album', label: 'Warner', tracks: ['Sara','Tusk'] }
+      ]},
+      { id: 'tame-impala', itunesId: 290242959, name: 'Tame Impala', genre: 'Progressive & Psichedelia', color: '#9d174d', albums: [
+        { id: 'ti-1', title: 'Innerspeaker', year: '2010', type: 'album', label: 'Modular', tracks: ['Alter Ego','Solitude Is Bliss'] },
+        { id: 'ti-2', title: 'Lonerism', year: '2012', type: 'album', label: 'Modular', tracks: ['Apocalypse Dreams','Elephant'] },
+        { id: 'ti-3', title: 'Currents', year: '2015', type: 'album', label: 'Interscope', tracks: ['Let It Happen','The Less I Know the Better'] }
+      ]}
+    ];
+
+    const GEMS = [
+      { albumId: 'gem-15', title: 'In the Court of the Crimson King', artist: 'King Crimson', year: '1969', genre: 'Progressive & Psichedelia', tier: 'mainstream', label: 'Island', badge: 'Pilastro Prog', note: 'Pietra miliare del prog rock: indispensabile se ami i Pink Floyd.' },
+      { albumId: 'gem-1', title: 'Mirage', artist: 'Camel', year: '1974', genre: 'Progressive & Psichedelia', tier: 'gem', label: 'Deram', badge: 'Perla Prog UK', note: 'Capolavoro sinfonico meno citato, ricercatissimo in prima stampa UK.' },
+      { albumId: 'gem-2', title: 'Arbeit Macht Frei', artist: 'Area', year: '1973', genre: 'Progressive & Psichedelia', tier: 'gem', label: 'Cramps', badge: 'Rarità Prog IT', note: 'Prog-jazz italiano con Demetrio Stratos, stampe Cramps di culto.' },
+      { albumId: 'gem-3', title: 'Felona e Sorona', artist: 'Le Orme', year: '1973', genre: 'Progressive & Psichedelia', tier: 'gem', label: 'Philips', badge: 'Cult Prog IT', note: 'Concept spaziale con gatefold spettacolare.' },
+      { albumId: 'gem-4', title: 'Ege Bamyasi', artist: 'Can', year: '1972', genre: 'Progressive & Psichedelia', tier: 'gem', label: 'UA', badge: 'Krautrock Cult', note: 'Psichedelia ipnotica tedesca che ha influenzato Radiohead e Tame Impala.' },
+      { albumId: 'gem-6', title: 'Dummy', artist: 'Portishead', year: '1994', genre: 'Alternative & Indie Rock', tier: 'mainstream', label: 'Go! Beat', badge: 'Classico 90s', note: 'Atmosfere malinconiche e suono analogico perfetti con OK Computer.' },
+      { albumId: 'gem-5', title: 'Spirit of Eden', artist: 'Talk Talk', year: '1988', genre: 'Alternative & Indie Rock', tier: 'gem', label: 'Parlophone', badge: 'Perla Post-Rock', note: 'Disco di culto registrato al buio, seme segreto dei Radiohead.' },
+      { albumId: 'gem-14', title: 'Marquee Moon', artist: 'Television', year: '1977', genre: 'Alternative & Indie Rock', tier: 'gem', label: 'Elektra', badge: 'Cult NY', note: 'Intrecci di chitarre leggendari e resa cristallina su vinile.' },
+      { albumId: 'gem-7', title: 'Moon Safari', artist: 'Air', year: '1998', genre: 'Elettronica & French Touch', tier: 'mainstream', label: 'Virgin', badge: 'French Touch', note: 'Elettronica analogica sognante, compagna ideale dei Daft Punk.' },
+      { albumId: 'gem-8', title: '† (Cross)', artist: 'Justice', year: '2007', genre: 'Elettronica & French Touch', tier: 'gem', label: 'Ed Banger', badge: 'Cult Electro', note: 'Erede funky dei Daft Punk, il 2×LP suona potentissimo.' },
+      { albumId: 'gem-16', title: 'The Universe Smiles Upon You', artist: 'Khruangbin', year: '2015', genre: 'Elettronica & French Touch', tier: 'gem', label: 'NTS', badge: 'Chicca Groove', note: 'Funk psichedelico caldo e ipnotico, perfetto sul giradischi.' },
+      { albumId: 'gem-9', title: 'Nero a metà', artist: 'Pino Daniele', year: '1980', genre: 'Cantautorato Italiano', tier: 'mainstream', label: 'EMI IT', badge: 'Classico IT', note: 'Incontro irripetibile tra blues, funk e canzone d’autore.' },
+      { albumId: 'gem-10', title: 'Storia di un impiegato', artist: 'Fabrizio De André', year: '1973', genre: 'Cantautorato Italiano', tier: 'gem', label: 'PA', badge: 'Perla d’Autore', note: 'Concept album orchestrale meno immediato, splendido in vinile.' },
+      { albumId: 'gem-11', title: 'Waltz for Debby', artist: 'Bill Evans Trio', year: '1961', genre: 'Jazz & Fusion', tier: 'mainstream', label: 'Riverside', badge: 'Classico Jazz', note: 'Live al Village Vanguard di intimità assoluta dopo Kind of Blue.' },
+      { albumId: 'gem-12', title: 'Scenery', artist: 'Ryo Fukui', year: '1976', genre: 'Jazz & Fusion', tier: 'gem', label: 'Trio', badge: 'Rarità Jazz JP', note: 'Gemma jazz giapponese riscoperta decenni dopo, ristampe 180g ambitissime.' },
+      { albumId: 'gem-13', title: 'Pink Moon', artist: 'Nick Drake', year: '1972', genre: 'Classic Rock & Pop', tier: 'gem', label: 'Island', badge: 'Rarità Folk UK', note: 'Solo voce e chitarra: oggi tra i vinili folk più ricercati.' }
+    ];
+
+    function makeSvg(t, a, y) {
+      const st = String(t).slice(0,22).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      const sa = String(a).slice(0,20).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#23201e"/><rect x="18" y="18" width="264" height="264" rx="8" fill="none" stroke="white" stroke-opacity="0.2" stroke-width="1.5"/><text x="26" y="52" fill="white" fill-opacity="0.7" font-family="system-ui,sans-serif" font-size="13" font-weight="600">' + sa.toUpperCase() + '</text><text x="26" y="236" fill="white" font-family="Georgia,serif" font-size="22" font-weight="700">' + st + '</text><text x="26" y="262" fill="white" fill-opacity="0.7" font-family="monospace" font-size="13">' + (y||'LP') + '</text></svg>');
+    }
+    const normCat = (art, a) => ({ albumId: a.id, title: a.title, artist: art.name, artistId: art.id, genre: art.genre, year: a.year, type: a.type||'album', label: a.label||'', tracks: a.tracks||[], cover: COVER_MAP[a.id]||makeSvg(a.title, art.name, a.year), fallbackCover: makeSvg(a.title, art.name, a.year) });
+    const normGem = g => ({ ...g, type: 'album', tracks: [], cover: COVER_MAP[g.albumId]||makeSvg(g.title, g.artist, g.year), fallbackCover: makeSvg(g.title, g.artist, g.year) });
+    function findAny(id) {
+      for (const art of CATALOG) { const a = art.albums.find(x => x.id === id); if (a) return normCat(art, a); }
+      const g = GEMS.find(x => x.albumId === id); return g ? normGem(g) : null;
+    }
+    function mapGenre(raw) {
+      const g = (raw||'').toLowerCase();
+      if (/jazz|blues/.test(g)) return 'Jazz & Fusion';
+      if (/electr|dance|house/.test(g)) return 'Elettronica & French Touch';
+      if (/ital|cantaut|singer/.test(g)) return 'Cantautorato Italiano';
+      if (/prog|psych/.test(g)) return 'Progressive & Psichedelia';
+      if (/alternat|indie|punk/.test(g)) return 'Alternative & Indie Rock';
+      return 'Classic Rock & Pop';
+    }
+
+    function seedDb() {
+      const now = Date.now(), h = n => new Date(now - n*3600000).toISOString();
+      const mk = (u, id, st, fmt, cond, notes, hrs) => ({ ...findAny(id), userId: u, status: st, format: fmt, condition: cond, notes, addedAt: h(hrs) });
+      return {
+        users: [
+          { id: 'u-tu', name: 'Andrea', handle: '@andrea_vinyl', city: 'Milano', bio: 'Rock classico, psichedelia e cantautorato italiano.', color: '#c84b31', friends: ['u-marco','u-giulia','u-luca'] },
+          { id: 'u-marco', name: 'Marco Bellini', handle: '@marcosolchi', city: 'Bologna', bio: 'Prime stampe UK anni 70 e jazz Blue Note.', color: '#3d6b59', friends: ['u-tu','u-giulia','u-elena'] },
+          { id: 'u-giulia', name: 'Giulia Ferri', handle: '@giulia33rpm', city: 'Torino', bio: 'Elettronica francese, post-punk e vinili colorati.', color: '#2b5b84', friends: ['u-tu','u-marco','u-luca'] },
+          { id: 'u-luca', name: 'Luca Moretti', handle: '@lucacrates', city: 'Roma', bio: 'Cantautorato italiano, Beatles e colonne sonore.', color: '#8b5e3c', friends: ['u-tu','u-giulia'] },
+          { id: 'u-elena', name: 'Elena Conti', handle: '@elenavinile', city: 'Firenze', bio: 'Indie rock, psichedelia e ristampe 180g.', color: '#7a4966', friends: ['u-marco'] },
+          { id: 'u-chiara', name: 'Chiara Rinaldi', handle: '@chiaradisco', city: 'Milano', bio: 'Lucio Battisti, Fleetwood Mac e soul anni 70.', color: '#0f766e', friends: [] },
+          { id: 'u-stefano', name: 'Stefano Galli', handle: '@stefanojazz', city: 'Verona', bio: 'Miles Davis, Coltrane e jazz giapponese.', color: '#1d4ed8', friends: [] }
+        ],
+        requests: [{ id: 'req-1', from: 'u-elena', to: 'u-tu', createdAt: h(2) }],
+        collections: [
+          mk('u-tu','pf-3','owned','LP 12" 180g','Near Mint (NM)','Remaster con poster.',48),
+          mk('u-tu','pf-4','owned','LP 12"','Near Mint (NM)','Con cartolina interna.',36),
+          mk('u-tu','rh-2','owned','2×LP 12"','Mint (M)','Suona benissimo.',16),
+          mk('u-tu','pf-5','incoming','LP 12" 180g','Mint (M)','Ordinato su Discogs!',2),
+          mk('u-tu','fb-3','gift','LP 12" 40° Ann.','','Regalo perfetto!',10),
+          mk('u-tu','md-1','gift','LP 12" Mono','','Edizione Sony Legacy.',14),
+          mk('u-tu','dp-4','wishlist','2×LP 180g','','Da tenere d’occhio.',5),
+          mk('u-marco','pf-3','owned','LP 12" IT','VG+','Mercatino Bologna.',96),
+          mk('u-marco','pf-4','owned','LP 12"','Near Mint (NM)','Con cartolina.',12),
+          mk('u-marco','md-1','owned','LP 12" Mono','Mint (M)','Sony Legacy.',3),
+          mk('u-marco','gem-1','gift','LP 12"','','Cerco stampa UK!',6),
+          mk('u-marco','md-4','incoming','2×LP 12"','Near Mint (NM)','Ordinato ieri!',1),
+          mk('u-giulia','dp-4','owned','2×LP 180g','Near Mint (NM)','Impeccabile.',8),
+          mk('u-giulia','dp-2','owned','2×LP 12"','Near Mint (NM)','Ristampa 2022.',28),
+          mk('u-giulia','rh-2','owned','2×LP 12"','VG+','Preferito.',60),
+          mk('u-giulia','gem-7','gift','LP 12" 180g','','Lo sogno da mesi!',4),
+          mk('u-luca','tb-4','owned','LP 12" 180g','Mint (M)','Anniversary Mix.',4),
+          mk('u-luca','fb-3','owned','LP 12"','Near Mint (NM)','Capolavoro.',22),
+          mk('u-luca','lb-4','gift','LP 12"','','Super gradito.',9),
+          mk('u-elena','rh-2','owned','2×LP Blu','Mint (M)','OKNOTOK blu.',19),
+          mk('u-elena','ti-3','owned','2×LP 12"','Near Mint (NM)','Gatefold stupenda.',10),
+          mk('u-chiara','fm-2','owned','LP 12" 180g','Mint (M)','45 RPM.',14),
+          mk('u-chiara','lb-3','owned','LP 12" IT','VG+','Negozio Brera.',30),
+          mk('u-stefano','md-1','owned','LP 12" Mono','Near Mint (NM)','Storica.',7)
+        ]
+      };
+    }
+
+    const STORAGE_KEY = 'solco_standalone_db_v4';
+    function loadDb() {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch {}
+      const s = seedDb(); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {} return s;
+    }
+    const saveDb = db => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {} };
+
+    const STATUS = {
+      owned: { label: 'In collezione', short: '✓ Collezione', bcls: 'b-owned' },
+      incoming: { label: 'In viaggio', short: '📦 In viaggio', bcls: 'b-incoming' },
+      gift: { label: 'Lista Regali', short: '🎁 Regali', bcls: 'b-gift' },
+      wishlist: { label: 'Wishlist', short: '♥ Wishlist', bcls: 'b-wishlist' }
+    };
+
+    const st = {
+      db: loadDb(), uid: 'u-tu', tab: 'explore',
+      artists: [], artist: null, disco: [], discoSrc: 'live', df: 'all', dsort: 'year-asc', dsearch: '',
+      rt: 'all', dmode: 'grid', dband: null,
+      ct: 'owned', csearch: '', cmode: 'grid', cband: null,
+      fid: null, ff: 'all', fmode: 'grid', fband: null, flookup: ''
+    };
+
+    const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const ini = n => (n||'?').split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||'').join('');
+    const me = () => st.db.users.find(u => u.id === st.uid) || st.db.users[0];
+    const ucol = (uid, s) => st.db.collections.filter(c => c.userId === uid && (!s || c.status === s));
+    function myEntry(id, title, artist) {
+      const ex = st.db.collections.find(c => c.userId === st.uid && c.albumId === id);
+      if (ex) return ex;
+      if (title && artist) {
+        const nt = title.toLowerCase().replace(/\s*\(.*?\)\s*/g,'').trim(), na = artist.toLowerCase().trim();
+        return st.db.collections.find(c => c.userId === st.uid && c.artist.toLowerCase().trim() === na && c.title.toLowerCase().replace(/\s*\(.*?\)\s*/g,'').trim() === nt);
+      }
+      return null;
+    }
+    function friendOwners(id) {
+      const fs = new Set(me().friends || []);
+      return st.db.collections.filter(c => fs.has(c.userId) && c.albumId === id && (c.status==='owned'||c.status==='incoming'))
+        .map(entry => ({ entry, user: st.db.users.find(u => u.id === entry.userId) })).filter(x => x.user);
+    }
+    function relStatus(tid) {
+      const m = me();
+      if ((m.friends||[]).includes(tid)) return 'friend';
+      if ((st.db.requests||[]).find(r => r.from === tid && r.to === m.id)) return 'incoming';
+      if ((st.db.requests||[]).find(r => r.from === m.id && r.to === tid)) return 'outgoing';
+      return 'none';
+    }
+    function toast(msg) {
+      const el = document.getElementById('m-toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function jsonp(url, ms = 4500) {
+      return new Promise((res, rej) => {
+        const cb = 'sm_cb_' + Math.random().toString(36).slice(2);
+        const sc = document.createElement('script');
+        const t = setTimeout(() => { cl(); rej(new Error('timeout')); }, ms);
+        function cl() { clearTimeout(t); delete window[cb]; sc.remove(); }
+        window[cb] = d => { cl(); res(d); };
+        sc.onerror = () => { cl(); rej(new Error('blocked')); };
+        sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+        document.head.appendChild(sc);
+      });
+    }
+    function img(src, fb, alt, cls) {
+      const f = fb || makeSvg(alt, '', '');
+      return `<img src="${esc(src||f)}" alt="${esc(alt)}" class="${cls}" loading="lazy" onerror="this.onerror=null;this.src='${esc(f)}';" />`;
+    }
+    function stores(artist, title) {
+      const q = encodeURIComponent(`${artist} ${title}`.trim()), qv = encodeURIComponent(`${artist} ${title} vinile`.trim());
+      return [
+        { name: 'Discogs', tag: 'Marketplace', url: `https://www.discogs.com/sell/list?q=${q}&format=Vinyl` },
+        { name: 'Amazon.it', tag: 'Prime', url: `https://www.amazon.it/s?k=${qv}` },
+        { name: 'IBS / Feltrinelli', tag: 'Store IT', url: `https://www.ibs.it/search/?ts=as&query=${qv}` },
+        { name: 'Bandcamp', tag: 'Indie', url: `https://bandcamp.com/search?q=${q}` },
+        { name: 'eBay.it', tag: 'Aste & rari', url: `https://www.ebay.it/sch/i.html?_nkw=${qv}` }
+      ];
+    }
+
+    function cardHtml(album, opts = {}) {
+      const my = myEntry(album.albumId, album.title, album.artist);
+      const sm = my ? STATUS[my.status] : null;
+      const badge = opts.customBadge
+        ? `<span class="badge b-gem">${esc(opts.customBadge)}</span>`
+        : sm ? `<span class="badge ${sm.bcls}">${sm.short}</span>` : '';
+      return `
+        <article class="album-card" data-alb="${esc(JSON.stringify(album))}" data-act="open">
+          <div class="cover-wrap">
+            ${img(album.cover, album.fallbackCover, album.title, 'cover-img')}
+            ${badge}
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${esc(album.title)}</h3>
+            <div class="card-sub">
+              <span class="trunc">${esc(album.artist)}</span>
+              <span class="mono">${esc(album.year||'—')}</span>
+            </div>
+            ${opts.ownerName ? `<div style="font-size:10.5px;color:var(--muted)">Di <strong>${esc(opts.ownerName)}</strong></div>` : ''}
+            ${opts.note ? `<div class="card-note">${esc(opts.note)}</div>` : ''}
+            <div class="card-acts">
+              <button data-act="qadd" class="btn-card ${my?.status==='owned'?'owned':''}">${my?.status==='owned'?'✓ Mio':'+ Mio'}</button>
+              <button data-act="qgift" class="btn-ico ${my?.status==='gift'?'on':''}">🎁</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function syncTgl(id, mode) {
+      document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    }
+    function renderBox(el, entries, { mode, band, scope, empty, optsFn }) {
+      if (!entries.length) { el.innerHTML = `<div class="empty">${empty}</div>`; return; }
+      if (mode === 'grid') {
+        el.innerHTML = `<div class="grid-2">${entries.map(e => cardHtml(e.album||e, optsFn?optsFn(e):{})).join('')}</div>`;
+        return;
+      }
+      const groups = new Map();
+      for (const e of entries) { const k = (e.album||e).artist || 'Altro'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+      if (band && groups.has(band)) {
+        const list = groups.get(band);
+        el.innerHTML = `
+          <div class="stack-sm">
+            <div class="panel row" style="padding:9px 11px;font-size:12px">
+              <button data-cfold="${esc(scope)}" style="font-weight:800;color:var(--accent)">← Cartelle</button>
+              <span class="trunc" style="font-weight:800">📁 ${esc(band)} (${list.length})</span>
+              <button data-xband="${esc(band)}" style="font-size:11px;color:var(--muted);text-decoration:underline">Discografia</button>
+            </div>
+            <div class="grid-2">${list.map(e => cardHtml(e.album||e, optsFn?optsFn(e):{})).join('')}</div>
+          </div>
+        `;
+        return;
+      }
+      const sorted = [...groups.entries()].sort((a,b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+      el.innerHTML = `<div class="grid-2">${sorted.map(([b, items]) => {
+        const covs = items.slice(0,4).map(e => e.album||e);
+        return `
+          <button data-ofold="${esc(scope)}" data-band="${esc(b)}" class="folder-card">
+            <div class="folder-top"><span>📁 Band</span><span class="mono" style="color:var(--accent)">${items.length}</span></div>
+            <div class="folder-body">
+              <div class="collage ${covs.length===1?'c1':'c2'}">${covs.map(c => img(c.cover, c.fallbackCover, c.title, '')).join('')}</div>
+              <div class="trunc" style="font-size:12.5px;font-weight:800">${esc(b)}</div>
+            </div>
+          </button>
+        `;
+      }).join('')}</div>`;
+    }
+
+    async function searchBand(q) {
+      q = q.trim(); if (!q) return;
+      document.getElementById('m-search-input').value = q;
+      document.getElementById('m-home-recent').classList.add('hidden');
+      document.getElementById('m-artists-wrap').classList.remove('hidden');
+      document.getElementById('m-artists-strip').innerHTML = `<span class="muted" style="font-size:12px">Ricerca "${esc(q)}"...</span>`;
+
+      let live = [];
+      try {
+        const res = await jsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=10`);
+        live = (res.results||[]).map(r => {
+          const lm = CATALOG.find(c => c.itunesId === r.artistId || c.name.toLowerCase() === (r.artistName||'').toLowerCase());
+          return { id: 'itunes:'+r.artistId, itunesId: r.artistId, name: r.artistName, genre: lm?.genre || mapGenre(r.primaryGenreName), color: lm?.color||'#334155', localFallback: lm||null };
+        });
+      } catch {}
+      const ql = q.toLowerCase();
+      const loc = CATALOG.filter(a => a.name.toLowerCase().includes(ql) || a.genre.toLowerCase().includes(ql))
+        .filter(a => !live.some(l => l.name.toLowerCase() === a.name.toLowerCase()))
+        .map(a => ({ id: a.id, itunesId: a.itunesId, name: a.name, genre: a.genre, color: a.color, localFallback: a }));
+
+      st.artists = [...live, ...loc];
+      document.getElementById('m-artists-meta').textContent = `${st.artists.length} risultati`;
+      if (!st.artists.length) {
+        document.getElementById('m-artists-strip').innerHTML = `<span class="muted" style="font-size:12px">Nessuna band trovata.</span>`;
+        document.getElementById('m-disco-wrap').classList.add('hidden');
+        return;
+      }
+      renderArtistStrip();
+      await selectArtist(st.artists[0]);
+    }
+    function renderArtistStrip() {
+      document.getElementById('m-artists-strip').innerHTML = st.artists.map(a =>
+        `<button data-pick="${esc(a.id)}" class="chip ${st.artist?.id===a.id?'on':''}">${esc(a.name)}</button>`
+      ).join('');
+    }
+    async function selectArtist(art) {
+      st.artist = art; st.df = 'all'; st.dsearch = '';
+      document.getElementById('m-disco-search').value = '';
+      renderArtistStrip();
+      document.getElementById('m-disco-wrap').classList.remove('hidden');
+      document.getElementById('m-disco-grid').innerHTML = `<div class="empty" style="grid-column:span 2">Caricamento discografia completa...</div>`;
+
+      if (art.itunesId) {
+        try {
+          const res = await jsonp(`https://itunes.apple.com/lookup?id=${encodeURIComponent(art.itunesId)}&entity=album&limit=200`);
+          const cols = (res.results||[]).filter(r => r.wrapperType === 'collection');
+          if (cols.length) {
+            const seen = new Set(), out = [];
+            for (const r of cols) {
+              const title = r.collectionName||'', year = (r.releaseDate||'').slice(0,4);
+              const k = title.toLowerCase().replace(/\s*[\(\[]?(explicit|clean|deluxe|remaster.*?|bonus.*?)[\)\]]?\s*/gi,'').trim() + '::' + year;
+              if (seen.has(k)) continue; seen.add(k);
+              let type = 'album';
+              if (/ - single$| - ep$/i.test(title) || (r.trackCount && r.trackCount <= 4)) type = 'single';
+              else if (/live|concert|greatest|best of|anthology|collection|hits|bbc/i.test(title)) type = 'live';
+              const fb = makeSvg(title, r.artistName||art.name, year);
+              out.push({ albumId: 'itunes:'+r.collectionId, itunesCollectionId: r.collectionId, title, artist: r.artistName||art.name, genre: art.genre, year, type, label: r.copyright||'', tracks: [], cover: (r.artworkUrl100||'').replace('100x100bb','600x600bb')||fb, fallbackCover: fb });
+            }
+            st.disco = out; st.discoSrc = 'live'; renderDisco(); return;
+          }
+        } catch {}
+      }
+      st.disco = art.localFallback ? art.localFallback.albums.map(a => normCat(art.localFallback, a)) : [];
+      st.discoSrc = 'offline';
+      renderDisco();
+    }
+    function renderDisco() {
+      if (!st.artist) return;
+      const owned = st.disco.filter(a => myEntry(a.albumId, a.title, a.artist)?.status === 'owned').length;
+      document.getElementById('m-artist-banner').innerHTML = `
+        <div class="row">
+          <strong class="trunc" style="font-size:16px">${esc(st.artist.name)}</strong>
+          <span class="mono" style="font-size:10px;padding:3px 8px;border-radius:999px;background:${st.discoSrc==='live'?'var(--green-soft)':'#fef3c7'};color:${st.discoSrc==='live'?'var(--green)':'#92400e'}">${st.discoSrc==='live'?'Live completo':'Offline'}</span>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:3px">${st.disco.length} uscite · <strong>${owned}</strong> nella tua collezione</div>
+      `;
+      document.querySelectorAll('.df-btn').forEach(b => b.classList.toggle('on', b.dataset.df === st.df));
+      let items = [...st.disco];
+      if (st.df !== 'all') items = items.filter(a => a.type === st.df);
+      if (st.dsearch.trim()) { const n = st.dsearch.trim().toLowerCase(); items = items.filter(a => a.title.toLowerCase().includes(n) || (a.year||'').includes(n)); }
+      if (st.dsort === 'year-desc') items.sort((a,b) => (b.year||'').localeCompare(a.year||''));
+      else if (st.dsort === 'year-asc') items.sort((a,b) => (a.year||'9999').localeCompare(b.year||'9999'));
+      else items.sort((a,b) => a.title.localeCompare(b.title));
+      document.getElementById('m-disco-grid').innerHTML = items.length ? items.map(a => cardHtml(a)).join('') : `<div class="empty" style="grid-column:span 2">Nessun disco trovato.</div>`;
+    }
+
+    function renderHome() {
+      const fs = new Set(me().friends||[]);
+      const rec = st.db.collections.filter(c => fs.has(c.userId) && c.status==='owned').sort((a,b) => (b.addedAt||'').localeCompare(a.addedAt||'')).slice(0,6);
+      document.getElementById('m-home-grid').innerHTML = rec.map(c => cardHtml(c, { ownerName: st.db.users.find(u=>u.id===c.userId)?.name })).join('');
+    }
+
+    function renderDiscover() {
+      const m = me();
+      const myItems = st.db.collections.filter(c => c.userId === m.id && (c.status==='owned'||c.status==='incoming'));
+      const counts = {}, artists = new Set();
+      for (const it of myItems) { const g = it.genre || findAny(it.albumId)?.genre || 'Classic Rock & Pop'; counts[g] = (counts[g]||0)+1; artists.add(it.artist); }
+      const total = myItems.length || 1;
+      const ranked = Object.entries(counts).map(([genre, count]) => ({ genre, count, pct: Math.round(count/total*100) })).sort((a,b) => b.count - a.count);
+      const excl = new Set(myItems.map(x => x.albumId));
+
+      document.getElementById('m-taste-card').innerHTML = `
+        <div style="font-size:14px;font-weight:800">✨ Il tuo profilo sonoro (${myItems.length} vinili)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${ranked.map(r => `<span style="padding:4px 10px;border-radius:999px;font-size:11px;background:var(--bg);border:1px solid var(--border)">${esc(r.genre)} <strong class="mono" style="color:var(--accent)">${r.pct}%</strong></span>`).join('') || '<span class="muted" style="font-size:12px">Aggiungi vinili per personalizzare.</span>'}</div>
+      `;
+
+      const gw = Object.fromEntries(ranked.map(r => [r.genre, r.count]));
+      const mainPool = [];
+      for (const art of CATALOG) for (const a of art.albums) {
+        if (excl.has(a.id)) continue;
+        const sc = (gw[art.genre]||0)*3 + (artists.has(art.name)?4:0);
+        if (sc > 0 || !myItems.length) mainPool.push({ album: normCat(art, a), sc, note: artists.has(art.name) ? `Completa ${art.name}` : `Stile ${art.genre}` });
+      }
+      for (const g of GEMS.filter(x => x.tier==='mainstream' && !excl.has(x.albumId))) {
+        const sc = (gw[g.genre]||0)*4 + 2;
+        if (sc > 2 || !myItems.length) mainPool.push({ album: normGem(g), sc, note: g.note, badge: g.badge });
+      }
+      mainPool.sort((a,b) => b.sc - a.sc);
+      const gems = GEMS.filter(x => x.tier==='gem' && !excl.has(x.albumId)).map(g => ({ album: normGem(g), sc: (gw[g.genre]||0)*5, note: g.note, badge: '💎 '+g.badge })).sort((a,b) => b.sc - a.sc).slice(0,8);
+
+      document.querySelectorAll('.rt-btn').forEach(b => b.classList.toggle('on', b.dataset.rt === st.rt));
+      syncTgl('m-disc-tgl', st.dmode);
+      document.getElementById('m-rec-main-wrap').classList.toggle('hidden', st.rt === 'gems');
+      document.getElementById('m-rec-gems-wrap').classList.toggle('hidden', st.rt === 'mainstream');
+
+      renderBox(document.getElementById('m-rec-main-box'), mainPool.slice(0,8), { mode: st.dmode, band: st.dband, scope: 'disc', empty: 'Nessun consiglio.', optsFn: x => ({ note: x.note, customBadge: x.badge }) });
+      renderBox(document.getElementById('m-rec-gems-box'), gems, { mode: st.dmode, band: st.dband, scope: 'disc', empty: 'Nessuna rarità.', optsFn: x => ({ note: x.note, customBadge: x.badge }) });
+    }
+
+    function renderCol() {
+      const m = me();
+      const owned = ucol(m.id,'owned'), inc = ucol(m.id,'incoming'), gift = ucol(m.id,'gift'), wish = ucol(m.id,'wishlist');
+      document.getElementById('m-profile-card').innerHTML = `
+        <div class="row-left">
+          <span class="av av-lg" style="background:${esc(m.color)}">${esc(ini(m.name))}</span>
+          <div style="min-width:0">
+            <div class="trunc" style="font-size:15px;font-weight:800">${esc(m.name)} <span class="mono muted" style="font-size:11px;font-weight:400">${esc(m.handle)}</span></div>
+            <div class="trunc muted" style="font-size:12px">${esc(m.bio)}</div>
+          </div>
+        </div>
+        <div class="stats-4">
+          <div><div class="stat-v">${owned.length}</div><div class="stat-l">Miei</div></div>
+          <div><div class="stat-v">${inc.length}</div><div class="stat-l">Viaggio</div></div>
+          <div><div class="stat-v">${gift.length}</div><div class="stat-l">Regali</div></div>
+          <div><div class="stat-v">${wish.length}</div><div class="stat-l">Wishlist</div></div>
+        </div>
+      `;
+      document.getElementById('mc-owned').textContent = owned.length;
+      document.getElementById('mc-inc').textContent = inc.length;
+      document.getElementById('mc-gift').textContent = gift.length;
+      document.getElementById('mc-wish').textContent = wish.length;
+      document.querySelectorAll('.ct-btn').forEach(b => b.classList.toggle('on', b.dataset.ct === st.ct));
+      syncTgl('m-col-tgl', st.cmode);
+
+      const hint = document.getElementById('m-col-hint');
+      if (st.ct === 'incoming') { hint.textContent = '📦 Visibile ai tuoi amici per evitare regali doppi!'; hint.classList.remove('hidden'); }
+      else if (st.ct === 'gift') { hint.textContent = '🎁 I tuoi amici vedono questi dischi e possono comprarteli!'; hint.classList.remove('hidden'); }
+      else hint.classList.add('hidden');
+
+      let list = { owned, incoming: inc, gift, wishlist: wish }[st.ct] || [];
+      if (st.csearch.trim()) { const q = st.csearch.trim().toLowerCase(); list = list.filter(x => x.title.toLowerCase().includes(q) || x.artist.toLowerCase().includes(q)); }
+      renderBox(document.getElementById('m-col-box'), list, { mode: st.cmode, band: st.cband, scope: 'col', empty: 'Nessun vinile in questa sezione.' });
+    }
+
+    function renderFriends() {
+      const m = me(), ov = document.getElementById('m-friends-ov'), det = document.getElementById('m-friend-det');
+      if (st.fid) { ov.classList.add('hidden'); det.classList.remove('hidden'); renderFriendDet(); return; }
+      ov.classList.remove('hidden'); det.classList.add('hidden');
+
+      document.getElementById('m-inv-link').textContent = `solco.app/invito/${m.handle.replace(/^@/,'')}`;
+      const q = st.flookup.trim().toLowerCase();
+      const others = st.db.users.filter(u => u.id !== m.id && !(m.friends||[]).includes(u.id));
+      const found = q ? others.filter(u => u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q) || u.city.toLowerCase().includes(q)) : others.slice(0,2);
+      document.getElementById('m-flookup-list').innerHTML = found.map(u => {
+        const r = relStatus(u.id);
+        const btn = r==='incoming' ? `<button data-acc="${esc(u.id)}" class="pill-btn green">Accetta</button>`
+          : r==='outgoing' ? `<button data-can="${esc(u.id)}" class="pill-btn ghost">In attesa ✕</button>`
+          : `<button data-req="${esc(u.id)}" class="pill-btn">+ Richiedi</button>`;
+        return `<div class="row" style="padding:7px 9px;border-radius:12px;background:var(--bg);border:1px solid var(--border)"><div class="row-left"><span class="av" style="background:${esc(u.color)}">${esc(ini(u.name))}</span><div style="min-width:0"><div class="trunc" style="font-size:12px;font-weight:700">${esc(u.name)}</div><div class="trunc mono muted" style="font-size:10.5px">${esc(u.handle)}</div></div></div>${btn}</div>`;
+      }).join('') || `<div class="muted" style="font-size:12px">Nessun altro utente.</div>`;
+
+      const inReqs = (st.db.requests||[]).filter(r => r.to === m.id), outReqs = (st.db.requests||[]).filter(r => r.from === m.id);
+      const rw = document.getElementById('m-reqs-wrap');
+      if (inReqs.length || outReqs.length) {
+        rw.classList.remove('hidden');
+        document.getElementById('m-reqs-list').innerHTML = [
+          ...inReqs.map(r => { const u = st.db.users.find(x=>x.id===r.from); return u ? `<div class="row" style="padding:8px;border-radius:12px;background:var(--bg);font-size:12px"><span class="trunc"><strong>${esc(u.name)}</strong> vuole connettersi</span><div style="display:flex;gap:4px;flex-shrink:0"><button data-acc="${esc(u.id)}" class="pill-btn green">Accetta</button><button data-rej="${esc(u.id)}" class="pill-btn ghost">✕</button></div></div>` : ''; }),
+          ...outReqs.map(r => { const u = st.db.users.find(x=>x.id===r.to); return u ? `<div class="row" style="padding:8px;border-radius:12px;background:var(--bg);font-size:12px"><span class="trunc">Inviata a <strong>${esc(u.name)}</strong></span><button data-can="${esc(u.id)}" class="pill-btn ghost">Annulla</button></div>` : ''; })
+        ].join('');
+      } else rw.classList.add('hidden');
+
+      const fs = new Set(m.friends||[]), myIds = new Set(ucol(m.id,'owned').map(c=>c.albumId));
+      const friends = st.db.users.filter(u => fs.has(u.id));
+      document.getElementById('m-friends-meta').textContent = `${friends.length} amici`;
+      document.getElementById('m-friends-list').innerHTML = friends.map(u => {
+        const col = ucol(u.id,'owned'), gifts = ucol(u.id,'gift').length, com = col.filter(c=>myIds.has(c.albumId)).length;
+        return `
+          <div class="panel">
+            <div class="row">
+              <div class="row-left">
+                <span class="av av-lg" style="background:${esc(u.color)}">${esc(ini(u.name))}</span>
+                <div style="min-width:0"><div class="trunc" style="font-size:14px;font-weight:800">${esc(u.name)}</div><div class="muted" style="font-size:11px">${col.length} vinili${gifts ? ` · 🎁 ${gifts}`:''} · ${com} in comune</div></div>
+              </div>
+              <button data-ofriend="${esc(u.id)}" class="pill-btn">Scaffale</button>
+            </div>
+            <div class="mini-strip">${col.slice(0,4).map(c => img(c.cover, c.fallbackCover, c.title, '')).join('')}</div>
+          </div>
+        `;
+      }).join('');
+
+      const verbs = { owned:'ha aggiunto', incoming:'ha ordinato 📦', gift:'vuole in regalo 🎁', wishlist:'ha in wishlist' };
+      const feed = st.db.collections.filter(c => fs.has(c.userId)).sort((a,b)=>(b.addedAt||'').localeCompare(a.addedAt||'')).slice(0,8);
+      document.getElementById('m-feed-list').innerHTML = feed.map(c => {
+        const u = st.db.users.find(x=>x.id===c.userId);
+        return `<div class="feed-row" data-alb="${esc(JSON.stringify(c))}" data-act="open">${img(c.cover, c.fallbackCover, c.title, '')}<div style="min-width:0;font-size:12px"><div class="trunc"><strong>${esc(u?.name)}</strong> ${verbs[c.status]||''} <em>${esc(c.title)}</em></div><div class="muted" style="font-size:11px">${esc(c.artist)}</div></div></div>`;
+      }).join('');
+    }
+
+    function renderFriendDet() {
+      const m = me(), f = st.db.users.find(u=>u.id===st.fid); if (!f) return;
+      const owned = ucol(f.id,'owned'), gifts = ucol(f.id,'gift'), inc = ucol(f.id,'incoming'), myIds = new Set(ucol(m.id,'owned').map(c=>c.albumId));
+      document.getElementById('m-fprofile-card').innerHTML = `
+        <div class="row">
+          <div class="row-left">
+            <span class="av av-lg" style="background:${esc(f.color)}">${esc(ini(f.name))}</span>
+            <div style="min-width:0"><div class="trunc" style="font-size:15px;font-weight:800">${esc(f.name)}</div><div class="muted" style="font-size:11.5px">${owned.length} vinili · 🎁 ${gifts.length} regali</div></div>
+          </div>
+          <button data-remf="${esc(f.id)}" class="pill-btn ghost">Rimuovi</button>
+        </div>
+      `;
+      document.querySelectorAll('.ff-btn').forEach(b => b.classList.toggle('on', b.dataset.ff === st.ff));
+      syncTgl('m-friend-tgl', st.fmode);
+      const fh = document.getElementById('m-fhint');
+      if (st.ff === 'gift') { fh.textContent = `🎁 Lista Regali di ${f.name}: tocca un disco per comprarglielo!`; fh.classList.remove('hidden'); }
+      else if (st.ff === 'incoming') { fh.textContent = `📦 Già ordinati da ${f.name}: evita doppioni!`; fh.classList.remove('hidden'); }
+      else fh.classList.add('hidden');
+
+      let list = owned;
+      if (st.ff === 'gift') list = gifts;
+      else if (st.ff === 'incoming') list = inc;
+      else if (st.ff === 'common') list = owned.filter(c=>myIds.has(c.albumId));
+      else if (st.ff === 'missing') list = owned.filter(c=>!myIds.has(c.albumId));
+      renderBox(document.getElementById('m-fcol-box'), list, { mode: st.fmode, band: st.fband, scope: 'friend', empty: 'Nessun vinile qui.' });
+    }
+
+    async function openSheet(album) {
+      const full = { ...(findAny(album.albumId)||{}), ...album };
+      const draw = (tracks, loading) => {
+        const my = myEntry(full.albumId, full.title, full.artist);
+        const fown = friendOwners(full.albumId);
+        const stLinks = stores(full.artist, full.title);
+        document.getElementById('m-sheet-body').innerHTML = `
+          <div class="stack">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              ${img(full.cover, full.fallbackCover, full.title, 'cover-img')}
+              <div style="min-width:0;flex:1">
+                <h2 style="font-size:17px;font-weight:800;margin:0 0 3px;line-height:1.2">${esc(full.title)}</h2>
+                <div class="muted" style="font-size:13px">${esc(full.artist)}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
+                  ${full.year ? `<span class="mono" style="font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--border)">${esc(full.year)}</span>`:''}
+                  ${full.genre ? `<span class="mono" style="font-size:10.5px;padding:2px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--border)">${esc(full.genre)}</span>`:''}
+                </div>
+              </div>
+            </div>
+            ${full.note ? `<div class="hint">💎 ${esc(full.note)}</div>` : ''}
+
+            <div class="stack-sm">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)">Salva nel tuo profilo</div>
+              <div class="st-grid">
+                ${Object.entries(STATUS).map(([k, v]) => `<button data-setst="${k}" class="st-btn ${my?.status===k?'on-'+k:''}">${v.short}</button>`).join('')}
+              </div>
+              ${my ? `<button id="ms-rem" style="width:100%;padding:9px;border-radius:12px;font-size:12px;font-weight:700;color:#dc2626;border:1px solid #fca5a5">Rimuovi dal profilo</button>` : ''}
+            </div>
+
+            <div class="stack-sm">
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)">Acquista il vinile su</div>
+              ${stLinks.map(s => `<a class="store-a" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(s.name)}</span><span>${esc(s.tag)} ↗</span></a>`).join('')}
+            </div>
+
+            ${fown.length ? `
+              <div class="stack-sm">
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)">Tra i tuoi amici</div>
+                ${fown.map(({user, entry}) => `<div class="row" style="padding:8px 10px;border-radius:12px;background:var(--bg);font-size:12px"><span><strong>${esc(user.name)}</strong> · ${entry.status==='incoming'?'📦 In viaggio':'✓ Ce l’ha'}</span><button data-jfriend="${esc(user.id)}" style="font-weight:700;color:var(--accent)">Scaffale →</button></div>`).join('')}
+              </div>
+            ` : ''}
+
+            ${loading ? `<div class="muted" style="font-size:12px">Caricamento brani...</div>` : tracks?.length ? `
+              <div>
+                <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)">Tracklist (${tracks.length})</div>
+                <ol class="track-ol">${tracks.map((t,i)=>`<li><span class="mono muted" style="width:20px;text-align:right">${i+1}</span><span>${esc(t)}</span></li>`).join('')}</ol>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        // Fix sheet cover size
+        const scov = document.querySelector('#m-sheet-body .cover-img');
+        if (scov) { scov.style.width = '92px'; scov.style.height = '92px'; scov.style.borderRadius = '12px'; scov.style.flexShrink = '0'; }
+
+        document.querySelectorAll('[data-setst]').forEach(b => b.onclick = () => { upsert({ ...full, tracks: tracks||full.tracks||[] }, b.dataset.setst); draw(tracks, false); });
+        document.getElementById('ms-rem')?.addEventListener('click', () => { removeCol(my ? my.albumId : full.albumId); draw(tracks, false); });
+        document.querySelectorAll('[data-jfriend]').forEach(b => b.onclick = () => { document.getElementById('m-sheet').classList.add('hidden'); st.fid = b.dataset.jfriend; setTab('friends', true); });
+      };
+      document.getElementById('m-sheet').classList.remove('hidden');
+      if ((!full.tracks || !full.tracks.length) && full.itunesCollectionId) {
+        draw([], true);
+        try {
+          const r = await jsonp(`https://itunes.apple.com/lookup?id=${encodeURIComponent(full.itunesCollectionId)}&entity=song`);
+          const lt = (r.results||[]).filter(x => x.wrapperType==='track').map(x => x.trackName);
+          if (!document.getElementById('m-sheet').classList.contains('hidden')) draw(lt, false);
+        } catch { if (!document.getElementById('m-sheet').classList.contains('hidden')) draw([], false); }
+      } else draw(full.tracks||[], false);
+    }
+
+    function upsert(album, status = 'owned') {
+      const ex = myEntry(album.albumId, album.title, album.artist);
+      const entry = { ...album, albumId: ex ? ex.albumId : album.albumId, userId: st.uid, status, format: ex?.format||'LP 12"', condition: ex?.condition||'Near Mint (NM)', notes: ex?.notes||'', addedAt: new Date().toISOString() };
+      const idx = st.db.collections.findIndex(c => c.userId === st.uid && c.albumId === entry.albumId);
+      if (idx >= 0) st.db.collections[idx] = entry; else st.db.collections.unshift(entry);
+      saveDb(st.db); renderAll(); toast(`Salvato in ${STATUS[status].label}!`);
+    }
+    function removeCol(id) {
+      st.db.collections = st.db.collections.filter(c => !(c.userId === st.uid && c.albumId === id));
+      saveDb(st.db); renderAll(); toast('Rimosso dal profilo');
+    }
+
+    const SUBS = { explore: 'Esplora discografie', discover: 'Consigliati per te', collection: 'Il tuo scaffale', friends: 'Amici e richieste' };
+    function setTab(t, keepF = false) {
+      st.tab = t;
+      if (t === 'friends' && !keepF) { st.fid = null; st.fband = null; }
+      document.getElementById('m-sub').textContent = SUBS[t] || '';
+      ['explore','discover','collection','friends'].forEach(id => document.getElementById('tab-'+id).classList.toggle('hidden', id !== t));
+      document.querySelectorAll('.btab').forEach(b => b.classList.toggle('on', b.dataset.bt === t));
+      window.scrollTo({ top: 0 });
+      renderAll();
+    }
+
+    function renderChrome() {
+      const m = me();
+      const av = document.getElementById('m-cur-av'); av.textContent = ini(m.name); av.style.background = m.color;
+      document.getElementById('m-cur-name').textContent = m.name;
+      const inReq = (st.db.requests||[]).filter(r => r.to === m.id).length;
+      const dot = document.getElementById('m-req-dot'); dot.textContent = inReq; dot.classList.toggle('hidden', inReq === 0);
+      document.getElementById('m-acc-list').innerHTML = st.db.users.map(u => `<button data-sw="${esc(u.id)}" class="acc-item ${u.id===m.id?'on':''}"><span class="av" style="background:${esc(u.color)}">${esc(ini(u.name))}</span><span class="trunc">${esc(u.name)}</span></button>`).join('');
+    }
+    function renderAll() { renderChrome(); renderHome(); if (st.artist) renderDisco(); renderDiscover(); renderCol(); renderFriends(); }
+
+    document.getElementById('m-chips').innerHTML = CATALOG.map(a => `<button type="button" data-chip="${esc(a.name)}" class="chip">${esc(a.name)}</button>`).join('');
+    document.querySelectorAll('.btab').forEach(b => b.onclick = () => setTab(b.dataset.bt));
+    document.getElementById('m-brand').onclick = () => setTab('explore');
+    document.getElementById('m-home-friends').onclick = () => setTab('friends');
+    document.getElementById('m-search-form').onsubmit = e => { e.preventDefault(); searchBand(document.getElementById('m-search-input').value); };
+    document.getElementById('m-chips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) searchBand(b.dataset.chip); };
+    document.getElementById('m-artists-strip').onclick = e => { const b = e.target.closest('[data-pick]'); if (b) { const a = st.artists.find(x=>x.id===b.dataset.pick); if (a) selectArtist(a); } };
+    document.querySelectorAll('.df-btn').forEach(b => b.onclick = () => { st.df = b.dataset.df; renderDisco(); });
+    document.getElementById('m-disco-search').oninput = e => { st.dsearch = e.target.value; renderDisco(); };
+    document.getElementById('m-disco-sort').onchange = e => { st.dsort = e.target.value; renderDisco(); };
+    document.querySelectorAll('.rt-btn').forEach(b => b.onclick = () => { st.rt = b.dataset.rt; st.dband = null; renderDiscover(); });
+    document.querySelectorAll('.ct-btn').forEach(b => b.onclick = () => { st.ct = b.dataset.ct; st.cband = null; renderCol(); });
+    document.getElementById('m-col-search').oninput = e => { st.csearch = e.target.value; st.cband = null; renderCol(); };
+    document.querySelectorAll('.ff-btn').forEach(b => b.onclick = () => { st.ff = b.dataset.ff; st.fband = null; renderFriendDet(); });
+    document.getElementById('m-back-friends').onclick = () => { st.fid = null; st.fband = null; renderFriends(); };
+    document.getElementById('m-flookup').oninput = e => { st.flookup = e.target.value; renderFriends(); };
+    document.getElementById('m-copy-inv').onclick = () => { navigator.clipboard?.writeText('https://' + document.getElementById('m-inv-link').textContent).catch(()=>{}); toast('Link invito copiato!'); };
+
+    document.getElementById('m-col-tgl').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { st.cmode = b.dataset.mode; st.cband = null; renderCol(); } };
+    document.getElementById('m-friend-tgl').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { st.fmode = b.dataset.mode; st.fband = null; renderFriendDet(); } };
+    document.getElementById('m-disc-tgl').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { st.dmode = b.dataset.mode; st.dband = null; renderDiscover(); } };
+
+    const am = document.getElementById('m-acc-menu');
+    document.getElementById('m-acc-btn').onclick = e => { e.stopPropagation(); am.classList.toggle('hidden'); };
+    document.addEventListener('click', () => am.classList.add('hidden'));
+    am.onclick = e => { const b = e.target.closest('[data-sw]'); if (b) { st.uid = b.dataset.sw; st.fid = null; st.cband = null; am.classList.add('hidden'); renderAll(); toast(`Profilo: ${me().name}`); } };
+
+    document.querySelector('main').onclick = e => {
+      const of = e.target.closest('[data-ofold]'); if (of) { const s = of.dataset.ofold, b = of.dataset.band; if (s==='col') { st.cband=b; renderCol(); } else if (s==='friend') { st.fband=b; renderFriendDet(); } else { st.dband=b; renderDiscover(); } return; }
+      const cf = e.target.closest('[data-cfold]'); if (cf) { const s = cf.dataset.cfold; if (s==='col') { st.cband=null; renderCol(); } else if (s==='friend') { st.fband=null; renderFriendDet(); } else { st.dband=null; renderDiscover(); } return; }
+      const xb = e.target.closest('[data-xband]'); if (xb) { setTab('explore'); searchBand(xb.dataset.xband); return; }
+      const fr = e.target.closest('[data-ofriend]'); if (fr) { st.fid = fr.dataset.ofriend; st.ff='all'; st.fband=null; renderFriends(); return; }
+      const rq = e.target.closest('[data-req]'); if (rq) { st.db.requests.push({ id:'r'+Date.now(), from:st.uid, to:rq.dataset.req }); saveDb(st.db); renderAll(); toast('Richiesta inviata!'); return; }
+      const cn = e.target.closest('[data-can]'); if (cn) { st.db.requests = st.db.requests.filter(r=>!(r.from===st.uid&&r.to===cn.dataset.can)); saveDb(st.db); renderAll(); toast('Richiesta annullata'); return; }
+      const ac = e.target.closest('[data-acc]'); if (ac) { const u=st.db.users.find(x=>x.id===ac.dataset.acc); if (u) { if (!me().friends.includes(u.id)) me().friends.push(u.id); if (!u.friends.includes(st.uid)) u.friends.push(st.uid); st.db.requests=st.db.requests.filter(r=>!((r.from===u.id&&r.to===st.uid)||(r.from===st.uid&&r.to===u.id))); saveDb(st.db); renderAll(); toast(`Amico di ${u.name}!`); } return; }
+      const rj = e.target.closest('[data-rej]'); if (rj) { st.db.requests = st.db.requests.filter(r=>!(r.from===rj.dataset.rej&&r.to===st.uid)); saveDb(st.db); renderAll(); toast('Richiesta rifiutata'); return; }
+      const rm = e.target.closest('[data-remf]'); if (rm) { const u=st.db.users.find(x=>x.id===rm.dataset.remf); if (u) { me().friends=me().friends.filter(id=>id!==u.id); u.friends=u.friends.filter(id=>id!==st.uid); saveDb(st.db); st.fid=null; renderAll(); toast('Amico rimosso'); } return; }
+
+      const act = e.target.closest('[data-act]'); if (!act) return;
+      const card = act.closest('[data-alb]'); if (!card) return;
+      e.stopPropagation();
+      const alb = JSON.parse(card.dataset.alb);
+      if (act.dataset.act === 'qadd') { e.preventDefault(); upsert(alb, 'owned'); }
+      else if (act.dataset.act === 'qgift') { e.preventDefault(); const ex = myEntry(alb.albumId, alb.title, alb.artist); if (ex?.status==='gift') removeCol(ex.albumId); else upsert(alb, 'gift'); }
+      else openSheet(alb);
+    };
+
+    document.getElementById('m-sheet-close').onclick = () => document.getElementById('m-sheet').classList.add('hidden');
+    document.getElementById('m-sheet').onclick = e => { if (e.target.id === 'm-sheet') e.target.classList.add('hidden'); };
+
+    setTab('explore');
+  </script>
+</body>
+</html>
